@@ -16,12 +16,6 @@ public class Principal {
         EnderecoDAO dao = new EnderecoDAO();
         PessoaDAO dao1 = new PessoaDAO();
 
-         /* APÓS A PRIMEIRA INSERÇÃO DEVE SER COMENTADO OS CODIGOOS DE INSERT PARA TESTES ADICIONAIS UMA VEZ QUE AS CLAUSULAS UNIQUE PRESENTES
-         NO BANCO DE DADOS IRÃO CONFLITAR POR POSSUIR DADOS IGUAIS
-
-
-          */
-
 
         System.out.println(" ===== INSERIR ENDEREÇO ======");
 
