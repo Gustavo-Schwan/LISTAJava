@@ -23,3 +23,6 @@ CREATE TABLE pessoa (
 	CONSTRAINT unique_cpf UNIQUE (cpf),
 	CONSTRAINT chk_cpf CHECK (char_length(cpf) >= 11)
 );
+
+
+https://github.com/Gustavo-Schwan/LISTAJava

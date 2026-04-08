@@ -20,45 +20,45 @@ public class Principal {
          NO BANCO DE DADOS IRÃO CONFLITAR POR POSSUIR DADOS IGUAIS
 
 
+          */
+
 
         System.out.println(" ===== INSERIR ENDEREÇO ======");
 
-        Endereco e1 = dao.inserir(new Endereco("Rua São Miguel do Iguaçu", 1891, "Itaipulândia", "Paraná", "Brasil"));
+        Endereco e1 = dao.inserirSeNaoExistir(new Endereco("Rua São Miguel do Iguaçu", 1891, "Itaipulândia", "Paraná", "Brasil"));
 
-        Endereco e2 = dao.inserir(new Endereco("Rua das Flores", 450, "Cascavel", "Paraná", "Brasil"));
+        Endereco e2 = dao.inserirSeNaoExistir(new Endereco("Rua das Flores", 450, "Cascavel", "Paraná", "Brasil"));
 
-        Endereco e3 = dao.inserir(new Endereco("Avenida Brasil", 1200, "Foz do Iguaçu", "Paraná", "Brasil"));
+        Endereco e3 = dao.inserirSeNaoExistir(new Endereco("Avenida Brasil", 1200, "Foz do Iguaçu", "Paraná", "Brasil"));
 
-        Endereco e4 = dao.inserir(new Endereco("Rua Paraná", 789, "Toledo", "Paraná", "Brasil"));
+        Endereco e4 = dao.inserirSeNaoExistir(new Endereco("Rua Paraná", 789, "Toledo", "Paraná", "Brasil"));
 
-        Endereco e5 = dao.inserir(new Endereco("Rua das Palmeiras", 321, "Medianeira", "Paraná", "Brasil"));
+        Endereco e5 = dao.inserirSeNaoExistir(new Endereco("Rua das Palmeiras", 321, "Medianeira", "Paraná", "Brasil"));
 
-        Endereco e6 = dao.inserir(new Endereco("Avenida Independência", 654, "Santa Terezinha de Itaipu", "Paraná", "Brasil"));
+        Endereco e6 = dao.inserirSeNaoExistir(new Endereco("Avenida Independência", 654, "Santa Terezinha de Itaipu", "Paraná", "Brasil"));
 
-        Endereco e7 = dao.inserir(new Endereco("Avenida Independência", 655, "Santa Terezinha de Itaipu", "Paraná", "Brasil"));
+        Endereco e7 = dao.inserirSeNaoExistir(new Endereco("Avenida Independência", 655, "Santa Terezinha de Itaipu", "Paraná", "Brasil"));
 
 
         System.out.println(" ===== INSERIR PESSOA ======");
 
-        Pessoa p1 = dao1.inserir(new Pessoa("Willian", "Fanck", LocalDate.of(1995,9,2),"123.456.789-00",1));
+        Pessoa p1 = dao1.inserirSeValido(new Pessoa("Willian", "Fanck", LocalDate.of(1995,9,2),"123.456.789-00",1));
 
-        Pessoa p2 = dao1.inserir(new Pessoa("Mariana", "Silva", LocalDate.of(2000,5,15),"987.654.321-00",2));
+        Pessoa p2 = dao1.inserirSeValido(new Pessoa("Mariana", "Silva", LocalDate.of(2000,5,15),"987.654.321-00",2));
 
-        Pessoa p3 = dao1.inserir(new Pessoa("Carlos", "Oliveira", LocalDate.of(1988,3,22),"111.222.333-44",3));
+        Pessoa p3 = dao1.inserirSeValido(new Pessoa("Carlos", "Oliveira", LocalDate.of(1988,3,22),"111.222.333-44",3));
 
-        Pessoa p4 = dao1.inserir(new Pessoa("Fernanda", "Souza", LocalDate.of(1992,7,30),"555.666.777-88",4));
+        Pessoa p4 = dao1.inserirSeValido(new Pessoa("Fernanda", "Souza", LocalDate.of(1992,7,30),"555.666.777-88",4));
 
-        Pessoa p5 = dao1.inserir(new Pessoa("Lucas", "Pereira", LocalDate.of(1999,11,10),"999.888.777-66",5));
+        Pessoa p5 = dao1.inserirSeValido(new Pessoa("Lucas", "Pereira", LocalDate.of(1999,11,10),"999.888.777-66",5));
 
-        Pessoa p6 = dao1.inserir(new Pessoa("Juliana", "Costa", LocalDate.of(1997,1,5),"444.555.666-77",6));
+        Pessoa p6 = dao1.inserirSeValido(new Pessoa("Juliana", "Costa", LocalDate.of(1997,1,5),"444.555.666-77",6));
 
 
-
-          */
 
         System.out.println(" ===== ATUALIZAR  ENDEREÇO ======");
 
-        /* Editar pessoa que da break no sistema pois o id do endereço não esta presente no banco de dados
+        /* Editar ENDEREÇO que da break no sistema pois o id do endereço não esta presente no banco de dados
          utilizei para teste de tratamento de erro
         Endereco e = new Endereco();
         e.setId(9);

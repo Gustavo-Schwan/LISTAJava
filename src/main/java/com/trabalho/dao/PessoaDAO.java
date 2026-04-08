@@ -12,32 +12,67 @@ import java.util.Optional;
 
 public class PessoaDAO {
 
-    private static final String SQL_INSERIR = "INSERT INTO pessoa (nome, sobrenome, data_nascimento, cpf, endereco_id) " +
-            "VALUES ( ?, ?, ?, ?, ?) ";
+    private static final String SQL_VERIFICAR_CPF =
+            "SELECT id FROM pessoa WHERE cpf = ?";
 
-    public Pessoa inserir(Pessoa pessoa) {
-        try (Connection conn = ConnectionFactory.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(SQL_INSERIR, Statement.RETURN_GENERATED_KEYS)) {
+    private static final String SQL_VERIFICAR_ENDERECO =
+            "SELECT id FROM endereco WHERE id = ?";
 
-            stmt.setString(1, pessoa.getNome());
-            stmt.setString(2, pessoa.getSobrenome());
-            stmt.setDate(3, Date.valueOf(pessoa.getDataNascimento()));
-            stmt.setString(4, pessoa.getCpf());
-            stmt.setInt(5, pessoa.getEndereco());
+    private static final String SQL_INSERIR =
+            "INSERT INTO pessoa (nome, sobrenome, data_nascimento, cpf, endereco_id) VALUES ( ?, ?, ?, ?, ?)";
 
-            int linhasAfetadas = stmt.executeUpdate();
-            if (linhasAfetadas > 0) {
-                try (ResultSet rs = stmt.getGeneratedKeys()) {
-                    if (rs.next()) {
-                        pessoa.setId(rs.getInt(1));
 
+    public Pessoa inserirSeValido(Pessoa pessoa) {
+        try (Connection conn = ConnectionFactory.getConnection()) {
+
+
+            try (PreparedStatement stmtEndereco = conn.prepareStatement(SQL_VERIFICAR_ENDERECO)) {
+                stmtEndereco.setInt(1, pessoa.getEndereco());
+                try (ResultSet rsEndereco = stmtEndereco.executeQuery()) {
+                    if (!rsEndereco.next()) {
+                        System.out.println(" Pulou pessoa (Endereço " + pessoa.getEndereco() + " não existe): " +
+                                pessoa.getNome() + " " + pessoa.getCpf());
+                        return null;
                     }
                 }
             }
-            System.out.println("Pessoa adicionado com ID: " + pessoa);
-            return pessoa;
+
+            try (PreparedStatement stmtCpf = conn.prepareStatement(SQL_VERIFICAR_CPF)) {
+                stmtCpf.setString(1, pessoa.getCpf());
+                try (ResultSet rsCpf = stmtCpf.executeQuery()) {
+                    if (rsCpf.next()) {
+
+                        int idExistente = rsCpf.getInt("id");
+                        pessoa.setId(idExistente);
+                        System.out.println(" Pessoa já existe (CPF: " + pessoa.getCpf() + ") ID: " + idExistente);
+                        return pessoa;
+                    }
+                }
+            }
+
+            try (PreparedStatement stmtInserir = conn.prepareStatement(SQL_INSERIR, Statement.RETURN_GENERATED_KEYS)) {
+                stmtInserir.setString(1, pessoa.getNome());
+                stmtInserir.setString(2, pessoa.getSobrenome());
+                stmtInserir.setDate(3, Date.valueOf(pessoa.getDataNascimento()));
+                stmtInserir.setString(4, pessoa.getCpf());
+                stmtInserir.setInt(5, pessoa.getEndereco());
+
+                int linhasAfetadas = stmtInserir.executeUpdate();
+                if (linhasAfetadas > 0) {
+                    try (ResultSet rs = stmtInserir.getGeneratedKeys()) {
+                        if (rs.next()) {
+                            pessoa.setId(rs.getInt(1));
+                        }
+                    }
+                }
+                System.out.println(" Pessoa inserida ID: " + pessoa.getId() +
+                        " (CPF: " + pessoa.getCpf() + ", Endereço: " + pessoa.getEndereco() + ")");
+                return pessoa;
+            }
+
         } catch (SQLException e) {
-            throw new RuntimeException("Erro ao inserir Pessoa : " + e.getMessage(), e);
+            System.err.println(" Erro SQL ignorado para CPF " + pessoa.getCpf() + ": " + e.getMessage());
+            return null;
         }
     }
 
@@ -72,7 +107,7 @@ public class PessoaDAO {
             sql.append("endereco_id = ? ");
             valores.add(p.getEndereco());
             if (p.getEndereco() == 0){
-                throw new IllegalArgumentException("Enderço é obrigatorio ao editar Pessoa");
+                throw new IllegalArgumentException("Endereço é obrigatorio ao editar Pessoa");
             }
 
 

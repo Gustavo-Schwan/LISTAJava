@@ -11,32 +11,52 @@ import java.sql.*;
 
 public class EnderecoDAO {
 
-    private static final String SQL_INSERIR = "INSERT INTO endereco (logradouro,numero,cidade,estado,pais) " +
-            "VALUES ( ?, ?, ?, ?, ?) ";
+    private static final String SQL_VERIFICAR_EXISTE =
+            "SELECT id FROM endereco WHERE logradouro = ? AND numero = ? AND cidade = ? AND estado = ? AND pais = ?";
 
-    public Endereco inserir(Endereco endereco) {
-        try (Connection conn = ConnectionFactory.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(SQL_INSERIR, Statement.RETURN_GENERATED_KEYS)) {
+    private static final String SQL_INSERIR =
+            "INSERT INTO endereco (logradouro,numero,cidade,estado,pais) VALUES ( ?, ?, ?, ?, ?)";
 
-            stmt.setString(1, endereco.getLogradouro());
-            stmt.setInt(2, endereco.getNumero());
-            stmt.setString(3, endereco.getCidade());
-            stmt.setString(4, endereco.getEstado());
-            stmt.setString(5, endereco.getPais());
+    public Endereco inserirSeNaoExistir(Endereco endereco) {
+        try (Connection conn = ConnectionFactory.getConnection()) {
 
-            int linhasAfetadas = stmt.executeUpdate();
-            if (linhasAfetadas > 0) {
-                try (ResultSet rs = stmt.getGeneratedKeys()) {
+            try (PreparedStatement stmtVerificar = conn.prepareStatement(SQL_VERIFICAR_EXISTE)) {
+                stmtVerificar.setString(1, endereco.getLogradouro());
+                stmtVerificar.setInt(2, endereco.getNumero());
+                stmtVerificar.setString(3, endereco.getCidade());
+                stmtVerificar.setString(4, endereco.getEstado());
+                stmtVerificar.setString(5, endereco.getPais());
+
+                try (ResultSet rs = stmtVerificar.executeQuery()) {
                     if (rs.next()) {
-                        endereco.setId(rs.getInt(1));
-
+                        int idExistente = rs.getInt("id");
+                        endereco.setId(idExistente);
+                        System.out.println("Endereço já existe com ID: " + idExistente);
+                        return endereco;
                     }
                 }
             }
-            System.out.println("Endereço adicionado com ID: " + endereco);
-            return endereco;
+            try (PreparedStatement stmtInserir = conn.prepareStatement(SQL_INSERIR, Statement.RETURN_GENERATED_KEYS)) {
+                stmtInserir.setString(1, endereco.getLogradouro());
+                stmtInserir.setInt(2, endereco.getNumero());
+                stmtInserir.setString(3, endereco.getCidade());
+                stmtInserir.setString(4, endereco.getEstado());
+                stmtInserir.setString(5, endereco.getPais());
+
+                int linhasAfetadas = stmtInserir.executeUpdate();
+                if (linhasAfetadas > 0) {
+                    try (ResultSet rs = stmtInserir.getGeneratedKeys()) {
+                        if (rs.next()) {
+                            endereco.setId(rs.getInt(1));
+                        }
+                    }
+                }
+                System.out.println(" Endereço inserido com ID: " + endereco.getId());
+                return endereco;
+            }
+
         } catch (SQLException e) {
-            throw new RuntimeException("Erro ao inserir endereço : " + e.getMessage(), e);
+            throw new RuntimeException("Erro ao inserir/verificar endereço: " + e.getMessage(), e);
         }
     }
 
